@@ -2,40 +2,48 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import { getHealth, type HealthResponse } from "./features/health/healthApi";
 import HealthStatus from "./features/health/HealthStatus";
+import SiteHeader from "./components/SiteHeader";
+import Hero from "./components/Hero";
 
 type ErrorMsg = string | null;
 
-function App() {
+const App = () => {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [error, setError] = useState<ErrorMsg | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    // Check health of Api before continue with app
+
     getHealth(controller.signal)
-      .then(setHealth)
+      .then((newHealth) => {
+        setHealth(newHealth);
+        setError(null);
+      })
       .catch((err: unknown) => {
         const errorMessage =
           err instanceof Error ? err.message : "Uh Oh, something went wrong!";
+
         setError(errorMessage);
       });
+
+    return () => controller.abort();
   }, []);
 
-  if (error) {
-    return <p>Connection error: {error}</p>;
-  }
-
-  if (!health) {
-    return <p>Loading...</p>;
-  }
-
   return (
-    <main>
-      <h1>Fredericton Anti-Poverty</h1>
+    <>
+      <SiteHeader />
 
-      <HealthStatus health={health} />
-    </main>
+      <main>
+        <Hero />
+
+        {error && <p>Connection error: {error}</p>}
+
+        {!error && !health && <p>Loading...</p>}
+
+        {health && <HealthStatus health={health} />}
+      </main>
+    </>
   );
-}
+};
 
 export default App;
