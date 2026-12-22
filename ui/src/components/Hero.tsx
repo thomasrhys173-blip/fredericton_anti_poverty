@@ -5,7 +5,7 @@ const Hero = () => {
       <div className="hero__content">
         <span className="hero__eyebrow">Fredericton, New Brunswick</span>
       </div>
-      <h1 id="her-heading">Support starts here.</h1>
+      <h1 id="hero-heading">Support starts here.</h1>
 
       {/* Hero description */}
       <p className="hero__description">
